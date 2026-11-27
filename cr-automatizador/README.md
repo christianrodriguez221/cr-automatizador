@@ -51,6 +51,19 @@ Notas: el montaje debe aceptar `audio/webm` o `audio/ogg`. La contraseña no se 
 La conexión a Icecast es sin TLS. El servidor solo escucha en `127.0.0.1`: no lo expongas a
 internet tal cual, porque abre conexiones a los servidores que se le indiquen.
 
+## Instalar en Chromebook (.deb)
+
+Requiere Linux activado en el Chromebook (Configuración > Desarrolladores > Entorno de desarrollo de Linux).
+
+1. Descarga el `.deb` desde la página de Releases del repositorio. Comprueba tu arquitectura en la terminal de Linux con `dpkg --print-architecture` (`amd64` para Intel y AMD, `arm64` para ARM).
+2. En la app Archivos, haz doble clic en el `.deb` y elige Instalar. O en la terminal: `sudo apt install ./cr-automatizador_VERSIÓN_ARQUITECTURA.deb`.
+3. Abre **CR Automatizador** desde el lanzador de aplicaciones de Linux, o ejecuta `cr-automatizador`.
+4. Para detener el servidor: `cr-automatizador --stop`. Para desinstalar: `sudo apt remove cr-automatizador`.
+
+Los datos (biblioteca y audios) se guardan en `~/.local/share/cr-automatizador`.
+
+Para construir el paquete tú mismo: `bash packaging/build-deb.sh`. Para publicar una versión: `git tag v0.1.0 && git push origin v0.1.0`; GitHub Actions compila amd64 y arm64 y los adjunta al Release.
+
 ## Fuera de esta primera versión
 
 Cartwall (botonera de efectos), editor de puntos de mezcla por pista, Shoutcast,

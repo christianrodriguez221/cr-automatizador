@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=CR Automatizador
+Comment=Automatización de radio por internet
+Exec=/usr/bin/cr-automatizador
+Icon=cr-automatizador
+Terminal=false
+Categories=AudioVideo;Audio;

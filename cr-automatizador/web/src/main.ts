@@ -69,7 +69,7 @@ async function addFiles(files: File[]): Promise<void> {
   if (!failed) notify(added === 1 ? '1 archivo agregado.' : `${added} archivos agregados.`);
 }
 
-$('upload-btn').addEventListener('click', () => { engine.unlock(); $<HTMLInputElement>('file-input').click(); });
+// El botón «Subir archivos» abre el selector desde un script en index.html.
 $<HTMLInputElement>('file-input').addEventListener('change', (e) => {
   const input = e.target as HTMLInputElement;
   void addFiles(Array.from(input.files ?? []));

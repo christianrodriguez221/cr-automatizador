@@ -4,6 +4,7 @@
   --display: "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, "Segoe UI", sans-serif; }
 h1, h2, .now-title { font-family: var(--display); font-weight: 600; letter-spacing: .01em; margin: 0; }
 h1 { font-size: 1.5rem; }

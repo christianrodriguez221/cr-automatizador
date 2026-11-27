@@ -19,7 +19,15 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use tower_http::services::ServeDir;
 
-const DATA: &str = "data";
+/// Carpeta de datos (estado y audios). Se puede cambiar con CR_DATA_DIR.
+fn data() -> String {
+    std::env::var("CR_DATA_DIR").unwrap_or_else(|_| "data".into())
+}
+
+/// Carpeta de la web. Se puede cambiar con CR_WEB_DIR.
+fn web_dir() -> String {
+    std::env::var("CR_WEB_DIR").unwrap_or_else(|_| "web".into())
+}
 const AUDIO_EXT: [&str; 8] = ["mp3", "ogg", "oga", "flac", "wav", "m4a", "aac", "mp4"];
 static COUNTER: AtomicU64 = AtomicU64::new(0);
 
@@ -34,7 +42,7 @@ fn empty_state() -> Value {
 }
 
 async fn get_state() -> Json<Value> {
-    let path = format!("{}/state.json", DATA);
+    let path = format!("{}/state.json", data());
     let value = match tokio::fs::read_to_string(&path).await {
         Ok(s) => serde_json::from_str(&s).unwrap_or_else(|_| empty_state()),
         Err(_) => empty_state(),
@@ -43,10 +51,10 @@ async fn get_state() -> Json<Value> {
 }
 
 async fn put_state(Json(v): Json<Value>) -> Result<StatusCode, ApiError> {
-    let tmp = format!("{}/state.json.tmp", DATA);
+    let tmp = format!("{}/state.json.tmp", data());
     let body = serde_json::to_vec_pretty(&v).map_err(|e| (StatusCode::BAD_REQUEST, e.to_string()))?;
     tokio::fs::write(&tmp, body).await.map_err(internal)?;
-    tokio::fs::rename(&tmp, format!("{}/state.json", DATA)).await.map_err(internal)?;
+    tokio::fs::rename(&tmp, format!("{}/state.json", data())).await.map_err(internal)?;
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -74,22 +82,22 @@ async fn upload(Query(q): Query<UploadQuery>, body: Bytes) -> Result<Json<Upload
 
     let nanos = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
     let file = format!("{:x}{:x}.{}", nanos, COUNTER.fetch_add(1, Ordering::Relaxed), ext);
-    let path = PathBuf::from(DATA).join("media").join(&file);
+    let path = PathBuf::from(data()).join("media").join(&file);
     tokio::fs::write(path, &body).await.map_err(internal)?;
     Ok(Json(Uploaded { url: format!("/media/{}", file) }))
 }
 
 #[tokio::main]
 async fn main() {
-    tokio::fs::create_dir_all(format!("{}/media", DATA)).await.expect("no se pudo crear data/media");
+    tokio::fs::create_dir_all(format!("{}/media", data())).await.expect("no se pudo crear data/media");
 
     let app = Router::new()
         .route("/api/health", get(|| async { Json(json!({ "ok": true, "name": "CR Automatizador" })) }))
         .route("/api/state", get(get_state).put(put_state))
         .route("/api/upload", post(upload))
         .route("/api/stream/ws", get(icecast::ws_handler))
-        .nest_service("/media", ServeDir::new(format!("{}/media", DATA)))
-        .fallback_service(ServeDir::new("web"))
+        .nest_service("/media", ServeDir::new(format!("{}/media", data())))
+        .fallback_service(ServeDir::new(web_dir()))
         .layer(DefaultBodyLimit::max(512 * 1024 * 1024));
 
     let port = std::env::var("PORT").unwrap_or_else(|_| "8080".into());

@@ -1,0 +1,32 @@
+name: Publicar paquetes .deb
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  deb:
+    strategy:
+      matrix:
+        runner: [ubuntu-latest, ubuntu-24.04-arm] # amd64 y arm64
+    runs-on: ${{ matrix.runner }}
+    container: debian:bookworm # misma base que Linux en ChromeOS: máxima compatibilidad
+    steps:
+      - name: Dependencias del sistema
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates curl git build-essential pkg-config nodejs npm
+          curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - uses: actions/checkout@v4
+      - name: Instalar wasm-pack
+        run: cargo install wasm-pack --locked
+      - name: Construir .deb
+        run: bash packaging/build-deb.sh "${GITHUB_REF_NAME#v}"
+      - name: Adjuntar al Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist-deb/*.deb
