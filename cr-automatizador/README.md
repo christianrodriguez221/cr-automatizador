@@ -60,6 +60,8 @@ Requiere Linux activado en el Chromebook (Configuración > Desarrolladores > Ent
 3. Abre **CR Automatizador** desde el lanzador de aplicaciones de Linux, o ejecuta `cr-automatizador`.
 4. Para detener el servidor: `cr-automatizador --stop`. Para desinstalar: `sudo apt remove cr-automatizador`.
 
+**Abrir como aplicación.** La primera vez, al abrirse en Chrome, pulsa el icono **Instalar** de la barra de direcciones (o el menú ⋮ > Transmitir, guardar y compartir > Instalar página como aplicación). Así CR Automatizador tiene su propia ventana e icono en el lanzador de ChromeOS. El servidor sigue arrancándose con el icono de Linux, que debe ejecutarse primero.
+
 Los datos (biblioteca y audios) se guardan en `~/.local/share/cr-automatizador`.
 
 Para construir el paquete tú mismo: `bash packaging/build-deb.sh`. Para publicar una versión: `git tag v0.1.0 && git push origin v0.1.0`; GitHub Actions compila amd64 y arm64 y los adjunta al Release.

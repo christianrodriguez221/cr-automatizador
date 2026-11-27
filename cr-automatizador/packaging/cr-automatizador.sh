@@ -27,5 +27,9 @@ if (exec 3<>"/dev/tcp/127.0.0.1/$PORT") 2>/dev/null; then
 fi
 
 nohup "$BIN" >"$CR_DATA_DIR/server.log" 2>&1 &
-sleep 1
+# Espera hasta 10 s a que el servidor acepte conexiones antes de abrir el navegador
+for _ in $(seq 1 50); do
+  (exec 3<>"/dev/tcp/127.0.0.1/$PORT") 2>/dev/null && break
+  sleep 0.2
+done
 open_browser

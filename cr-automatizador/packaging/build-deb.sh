@@ -22,6 +22,9 @@ install -Dm644 packaging/cr-automatizador.svg "$OUT/usr/share/icons/hicolor/scal
 WEB="$OUT/usr/share/cr-automatizador/web"
 install -Dm644 web/index.html "$WEB/index.html"
 install -Dm644 web/styles.css "$WEB/styles.css"
+install -Dm644 web/manifest.webmanifest "$WEB/manifest.webmanifest"
+install -Dm644 web/sw.js "$WEB/sw.js"
+for f in web/icons/*; do install -Dm644 "$f" "$WEB/icons/$(basename "$f")"; done
 for f in web/dist/*.js; do install -Dm644 "$f" "$WEB/dist/$(basename "$f")"; done
 install -Dm644 web/pkg/cr_audio.js "$WEB/pkg/cr_audio.js"
 install -Dm644 web/pkg/cr_audio_bg.wasm "$WEB/pkg/cr_audio_bg.wasm"
@@ -40,5 +43,6 @@ Description: Automatizador de radio por internet
  eventos programados y transmisión a servidores Icecast.
 CONTROL
 
+chmod -R go-w "$OUT"
 dpkg-deb --build --root-owner-group "$OUT" "dist-deb/${PKG}.deb"
 echo "Paquete creado: dist-deb/${PKG}.deb"

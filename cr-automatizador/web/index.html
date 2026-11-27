@@ -4,6 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>CR Automatizador</title>
+  <meta name="theme-color" content="#12161a" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -83,6 +86,8 @@
   <script>
     // El botón funciona aunque la aplicación falle al cargar, y avisa si eso ocurre.
     (function () {
+      // Permite instalar la página como aplicación (ventana propia, sin barra de direcciones)
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () {});
       var input = document.getElementById('file-input');
       document.getElementById('upload-btn').addEventListener('click', function () { input.click(); });
       import('./dist/main.js').catch(function (e) {
