@@ -1,0 +1,14 @@
+{
+  "name": "cr-automatizador",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Automatizador de radio por internet (Rust + WebAssembly + TypeScript)",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "cargo run -p cr-server --release"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0"
+  }
+}

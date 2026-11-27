@@ -1,0 +1,16 @@
+[package]
+name = "cr-audio"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+wasm-bindgen = "0.2"
+console_error_panic_hook = "0.1"
+symphonia = { version = "0.5", default-features = false, features = ["mp3", "ogg", "vorbis", "flac", "wav", "pcm", "aac", "isomp4"] }
+
+# wasm-opt requiere descargar binaryen; actívalo si tienes red: wasm-opt = ["-Oz"]
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = false

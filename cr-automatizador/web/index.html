@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CR Automatizador</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="top">
+    <h1>CR Automatizador</h1>
+    <div class="status">
+      <span id="on-air" class="lamp" role="status"><i></i>En el aire</span>
+      <time id="clock" aria-label="Hora actual">00:00:00</time>
+    </div>
+  </header>
+
+  <main>
+    <section id="library-panel" class="panel" aria-labelledby="h-lib">
+      <div class="panel-head">
+        <h2 id="h-lib">Biblioteca</h2>
+        <button id="upload-btn" class="primary" type="button">Subir archivos</button>
+        <input id="file-input" class="sr-only" tabindex="-1" type="file" multiple
+               accept="audio/*,.mp3,.ogg,.oga,.flac,.wav,.m4a,.aac" />
+      </div>
+      <ul id="library" class="list"></ul>
+    </section>
+
+    <section class="panel onair" aria-labelledby="h-air">
+      <h2 id="h-air">Emisión</h2>
+      <p id="now-title" class="now-title">Sin emisión</p>
+      <p id="now-time" class="muted">&nbsp;</p>
+      <div id="now-bar" class="bar" aria-hidden="true"></div>
+      <div id="vu" class="vu" aria-hidden="true"></div>
+      <p class="muted">Sigue: <strong id="next-title">Cola vacía</strong></p>
+
+      <div class="controls">
+        <button id="btn-play" class="primary" type="button">Reproducir</button>
+        <button id="btn-skip" type="button">Siguiente</button>
+        <button id="btn-stop" type="button">Detener</button>
+      </div>
+      <div class="settings">
+        <label class="check"><input id="auto" type="checkbox" checked /> Mezcla automática</label>
+        <label>Crossfade: <output id="xf-val">4</output> s
+          <input id="xf" type="range" min="0" max="12" step="0.5" value="4" /></label>
+        <label>Volumen
+          <input id="vol" type="range" min="0" max="1" step="0.01" value="1" /></label>
+      </div>
+
+      <form id="ice-form" class="ice" aria-labelledby="h-ice">
+        <h2 id="h-ice">Transmisión Icecast</h2>
+        <label>Servidor <input id="ice-host" required autocomplete="off" placeholder="radio.ejemplo.com" /></label>
+        <label>Puerto <input id="ice-port" type="number" min="1" max="65535" value="8000" required /></label>
+        <label>Punto de montaje <input id="ice-mount" value="/radio" required /></label>
+        <label>Usuario <input id="ice-user" value="source" required autocomplete="off" /></label>
+        <label>Contraseña <input id="ice-pass" type="password" required autocomplete="off" /></label>
+        <button id="ice-btn" class="primary" type="submit">Conectar</button>
+        <p id="ice-status" class="ice-status" role="status" aria-live="polite" data-state="off">Desconectado</p>
+      </form>
+      <p id="notice" class="notice" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="h-queue">
+      <h2 id="h-queue">Cola</h2>
+      <ol id="queue" class="list"></ol>
+
+      <h2 id="h-ev">Eventos programados</h2>
+      <form id="event-form" class="event-form">
+        <label>Hora <input id="ev-time" type="time" required /></label>
+        <label>Pista <select id="ev-track" required></select></label>
+        <label>Modo
+          <select id="ev-mode">
+            <option value="next">Poner siguiente</option>
+            <option value="now">Sacar al aire</option>
+          </select>
+        </label>
+        <button type="submit">Programar</button>
+      </form>
+      <ul id="events" class="list"></ul>
+    </section>
+  </main>
+
+  <script>
+    // El botón funciona aunque la aplicación falle al cargar, y avisa si eso ocurre.
+    (function () {
+      var input = document.getElementById('file-input');
+      document.getElementById('upload-btn').addEventListener('click', function () { input.click(); });
+      import('./dist/main.js').catch(function (e) {
+        console.error(e);
+        document.getElementById('notice').textContent =
+          'No se pudo cargar la aplicación. Ejecuta "npm run build", reinicia el servidor y recarga con Ctrl+Shift+R. (' + e.message + ')';
+      });
+    })();
+  </script>
+</body>
+</html>
